@@ -3,336 +3,505 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1" />
-<meta name="theme-color" content="#E8F5E9" />
+<meta name="theme-color" content="#05050A" />
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-<title>Pulse</title>
+<title>Aura 11.0</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-/* ================= ТЕМЫ ================= */
 :root {
-  /* Светлая (Мятная) */
-  --bg: #E8F5E9;
-  --surface: #FFFFFF;
-  --surface-light: #F1F8F1;
-  --text: #1B4332;
-  --text-muted: #74A089;
-  --accent: #1B4332;
-  --accent-text: #FFFFFF;
-  --border: rgba(27, 67, 50, 0.08);
-  --shadow: 0 8px 24px rgba(27, 67, 50, 0.06);
-  --radius-lg: 28px;
-  --radius-md: 20px;
-  --radius-sm: 12px;
-  --nav-height: 80px;
-  --danger: #E63946;
-  --success: #2A9D8F;
+  --bg: #05050A; --surface: rgba(255, 255, 255, 0.04); --surface-hover: rgba(255, 255, 255, 0.08);
+  --border: rgba(255, 255, 255, 0.08); --text: #F2F4F8; --text-muted: #8A8D9D;
+  --accent-1: #7C3AED; --accent-2: #3B82F6; --success: #10B981; --danger: #EF4444;
+  --warning: #F59E0B; --radius: 20px; --nav-height: 76px; --water: #3B82F6;
 }
-/* Темная (Вечерняя) */
-[data-theme="dark"] {
-  --bg: #0B1310;
-  --surface: #13221B;
-  --surface-light: #1B2E24;
-  --text: #E8F5E9;
-  --text-muted: #6B9A82;
-  --accent: #2A9D8F;
-  --accent-text: #0B1310;
-  --border: rgba(255, 255, 255, 0.05);
-  --shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
-}
-/* Темы палитры */
-[data-color="peach"] { --bg: #FFF3E0; --surface: #FFFFFF; --surface-light: #FFF8F0; --text: #4E342E; --text-muted: #A1887F; --accent: #E67E22; }
-[data-color="lavender"] { --bg: #F3E5F5; --surface: #FFFFFF; --surface-light: #F8F0FA; --text: #4A148C; --text-muted: #9575CD; --accent: #8E24AA; }
-[data-color="blue"] { --bg: #E3F2FD; --surface: #FFFFFF; --surface-light: #F0F8FF; --text: #0D47A1; --text-muted: #64B5F6; --accent: #1976D2; }
-
-[data-theme="dark"][data-color="peach"] { --bg: #1A1005; --surface: #26180A; --text: #FFE0B2; --accent: #E67E22; }
-[data-theme="dark"][data-color="lavender"] { --bg: #120517; --surface: #1D0B24; --text: #E1BEE7; --accent: #8E24AA; }
-[data-theme="dark"][data-color="blue"] { --bg: #05101A; --surface: #0A1B2A; --text: #BBDEFB; --accent: #1976D2; }
+/* ТЕМЫ */
+[data-theme="emerald"] { --bg: #04120E; --accent-1: #10B981; --accent-2: #3B82F6; }
+[data-theme="sunset"] { --bg: #120804; --accent-1: #F97316; --accent-2: #E11D48; }
+[data-theme="pink"] { --bg: #120416; --accent-1: #FF007F; --accent-2: #C026D3; --water: #FF007F; }
 
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
 body {
   background-color: var(--bg);
-  color: var(--text);
+  background-image: radial-gradient(circle at 15% 0%, rgba(124, 58, 237, 0.15) 0%, transparent 40%),
+                    radial-gradient(circle at 85% 100%, rgba(59, 130, 246, 0.15) 0%, transparent 40%);
+  background-attachment: fixed; color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  padding: 20px 20px calc(var(--nav-height) + 20px);
-  min-height: 100vh;
-  max-width: 520px;
-  margin: 0 auto;
-  overflow-x: hidden;
-  transition: background-color 0.4s, color 0.4s;
+  padding: 20px 20px calc(var(--nav-height) + 40px); min-height: 100vh; max-width: 520px; margin: 0 auto; overflow-x: hidden;
 }
-
 .hidden { display: none !important; }
 
-/* --- Splash Screen --- */
-#splash {
-  position: fixed; inset: 0; background: var(--bg); z-index: 9999;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  transition: opacity 0.6s ease, visibility 0.6s;
-}
-#splash.fade-out { opacity: 0; visibility: hidden; }
-.splash-logo {
-  font-size: 48px; font-weight: 800; letter-spacing: 1px;
-  color: var(--accent); margin-bottom: 12px;
-  animation: pulse 1.5s infinite;
-}
-.splash-text { font-size: 16px; color: var(--text-muted); opacity: 0; animation: fadeIn 1s forwards 0.3s; }
-@keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.05); opacity: 0.8; } }
-@keyframes fadeIn { to { opacity: 1; } }
+/* --- Header & Clock --- */
+.header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; padding-top: 10px; }
+.time-widget { display: flex; flex-direction: column; }
+.clock { font-size: 36px; font-weight: 800; letter-spacing: -1px; background: linear-gradient(135deg, #fff, var(--text-muted)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1; }
+.date-label { font-size: 13px; color: var(--text-muted); font-weight: 500; margin-top: 4px; text-transform: uppercase; }
+.header-actions { display: flex; gap: 8px; align-items: center; }
+.icon-btn { background: var(--surface); border: 1px solid var(--border); width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--text); cursor: pointer; }
+.progress-ring { position: relative; width: 60px; height: 60px; }
+.progress-ring svg { transform: rotate(-90deg); width: 60px; height: 60px; }
+.progress-ring circle { fill: none; stroke-width: 5; stroke-linecap: round; }
+.progress-ring .bg { stroke: var(--surface-hover); }
+.progress-ring .fg { stroke: url(#gradient); stroke-dasharray: 157; stroke-dashoffset: 157; transition: stroke-dashoffset 0.6s; }
+.progress-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 13px; font-weight: 700; }
 
-/* --- Header --- */
-.header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; padding-top: 10px; }
-.greeting h1 { font-size: 24px; font-weight: 700; margin-bottom: 4px; }
-.greeting p { font-size: 14px; color: var(--text-muted); font-weight: 500; }
-.header-actions { display: flex; gap: 12px; }
-.icon-btn { width: 44px; height: 44px; border-radius: 50%; background: var(--surface); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 20px; cursor: pointer; box-shadow: var(--shadow); }
+/* --- Quote --- */
+.quote-box { padding: 16px 16px 16px 20px; margin-bottom: 20px; font-size: 14px; color: var(--text); line-height: 1.5; background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--accent-1); border-radius: var(--radius); font-style: italic; }
+.quote-author { display: block; margin-top: 8px; font-size: 12px; color: var(--accent-2); font-weight: 600; font-style: normal; text-align: right; }
 
-/* --- Create Task Button --- */
-.create-task-btn {
-  background: var(--accent); color: var(--accent-text);
-  border-radius: var(--radius-md); padding: 16px 20px; display: flex; align-items: center; gap: 12px;
-  margin-bottom: 24px; cursor: pointer; box-shadow: var(--shadow); transition: transform 0.1s;
-}
-.create-task-btn:active { transform: scale(0.98); }
-.create-task-btn .icon { width: 36px; height: 36px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold; }
-.create-task-btn .text { flex: 1; }
-.create-task-btn .title { font-size: 16px; font-weight: 600; }
-.create-task-btn .subtitle { font-size: 12px; opacity: 0.8; }
-
-/* --- Summary Grid --- */
-.section-title { font-size: 16px; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; }
-.summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
-.summary-card { background: var(--surface); border-radius: var(--radius-md); padding: 16px; box-shadow: var(--shadow); border: 1px solid var(--border); position: relative; }
-.summary-card .icon { width: 32px; height: 32px; border-radius: 50%; background: var(--surface-light); display: flex; align-items: center; justify-content: center; font-size: 16px; margin-bottom: 12px; }
-.summary-card .val { font-size: 24px; font-weight: 800; }
-.summary-card .lbl { font-size: 12px; color: var(--text-muted); font-weight: 600; margin-top: 4px; }
-
-/* --- Activity Chart --- */
-.activity-card { background: var(--surface); border-radius: var(--radius-lg); padding: 20px; box-shadow: var(--shadow); border: 1px solid var(--border); margin-bottom: 24px; }
-.activity-chart { display: flex; align-items: flex-end; justify-content: space-between; height: 100px; margin-top: 16px; }
-.chart-bar { width: 24px; background: var(--surface-light); border-radius: 8px; display: flex; align-items: flex-end; position: relative; transition: height 0.5s; }
-.chart-fill { width: 100%; background: var(--accent); border-radius: 8px; transition: height 0.5s; }
-.chart-lbl { position: absolute; bottom: -24px; left: 50%; transform: translateX(-50%); font-size: 11px; color: var(--text-muted); font-weight: 600; }
-
-/* --- Task List --- */
-.date-scroll { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 16px; scrollbar-width: none; }
+/* --- Horizontal Dates --- */
+.date-scroll { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 20px; scrollbar-width: none; }
 .date-scroll::-webkit-scrollbar { display: none; }
-.date-chip { background: var(--surface); min-width: 56px; padding: 12px 8px; border-radius: var(--radius-sm); display: flex; flex-direction: column; align-items: center; box-shadow: var(--shadow); border: 1px solid var(--border); cursor: pointer; }
-.date-chip.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
-.date-chip .d-name { font-size: 10px; text-transform: uppercase; opacity: 0.7; font-weight: 600; margin-bottom: 4px; }
-.date-chip .d-num { font-size: 18px; font-weight: 800; }
+.date-chip { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; min-width: 64px; padding: 12px 8px; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; transition: all 0.2s; }
+.date-chip.active { background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); border-color: transparent; box-shadow: 0 4px 15px rgba(124, 58, 237, 0.3); }
+.date-chip .d-name { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; }
+.date-chip.active .d-name { color: rgba(255,255,255,0.9); }
+.date-chip .d-num { font-size: 20px; font-weight: 800; }
 
+/* --- Energy & Advice --- */
+.energy-row { display: flex; gap: 8px; margin-bottom: 12px; }
+.energy-btn { flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px 4px; color: var(--text-muted); font-size: 13px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 4px; transition: all 0.2s; cursor: pointer; }
+.energy-btn .emoji { font-size: 20px; }
+.energy-btn.active { background: var(--surface-hover); border-color: rgba(255,255,255,0.2); color: var(--text); transform: scale(0.95); }
+
+.advice-box { background: var(--surface); border: 1px dashed var(--border); border-radius: 14px; padding: 14px; font-size: 13px; line-height: 1.4; margin-bottom: 20px; color: var(--text-muted); animation: slideDown 0.3s ease; }
+.advice-box b { color: var(--text); }
+@keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* --- Quick Routines --- */
+.routines-scroll { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 20px; scrollbar-width: none; }
+.routines-scroll::-webkit-scrollbar { display: none; }
+.routine-btn { background: var(--surface); border: 1px solid var(--border); border-radius: 100px; padding: 10px 16px; color: var(--text); font-size: 14px; font-weight: 500; white-space: nowrap; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+.routine-btn:active { background: var(--surface-hover); transform: scale(0.95); }
+.routine-btn.add-new { border-style: dashed; color: var(--accent-1); }
+
+/* --- Tasks --- */
+.section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.section-head h2 { font-size: 18px; font-weight: 700; }
 .task-list { display: flex; flex-direction: column; gap: 12px; }
-.task-card { background: var(--surface); border-radius: var(--radius-md); padding: 16px; display: flex; align-items: flex-start; gap: 14px; box-shadow: var(--shadow); border: 1px solid var(--border); transition: 0.2s; }
+
+.task-card { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; display: flex; align-items: flex-start; gap: 14px; transition: opacity 0.3s, transform 0.1s; overflow: hidden; user-select: none; -webkit-user-select: none; }
 .task-card.done { opacity: 0.5; }
-.task-card.done .task-title { text-decoration: line-through; }
-.task-check { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--text-muted); display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; transition: 0.2s; }
-.task-card.done .task-check { background: var(--accent); border-color: var(--accent); }
-.task-check svg { width: 14px; height: 14px; stroke: var(--surface); stroke-width: 3; fill: none; opacity: 0; }
+.task-card.done .task-title { text-decoration: line-through; color: var(--text-muted); }
+.task-card:active { transform: scale(0.98); }
+
+.task-inner { position: relative; z-index: 1; width: 100%; display: flex; align-items: flex-start; gap: 14px; background: transparent; }
+
+.diff-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 7px; flex-shrink: 0; }
+.diff-1 { background: var(--success); box-shadow: 0 0 8px var(--success); }
+.diff-2 { background: var(--warning); box-shadow: 0 0 8px var(--warning); }
+.diff-3 { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+
+.low-energy .task-card[data-diff="3"] { opacity: 0.4; filter: grayscale(0.5); }
+
+.task-check { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--text-muted); display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; margin-top: 2px; }
+.task-card.done .task-check { background: var(--success); border-color: var(--success); }
+.task-check svg { width: 14px; height: 14px; stroke: #fff; stroke-width: 3; fill: none; opacity: 0; }
 .task-card.done .task-check svg { opacity: 1; }
 .task-content { flex: 1; cursor: pointer; }
-.task-title { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
-.task-desc { font-size: 13px; color: var(--text-muted); }
+.task-title { font-size: 16px; font-weight: 500; line-height: 1.4; margin-bottom: 4px; }
+.task-desc { font-size: 13px; color: var(--text-muted); line-height: 1.3; margin-bottom: 8px; }
+
+/* Подзадачи */
+.subtasks-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
+.subtask-item { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; color: var(--text-muted); cursor: pointer; }
+.subtask-item.done span { text-decoration: line-through; opacity: 0.6; }
+.subtask-check { width: 20px; height: 20px; border: 2px solid var(--text-muted); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.2s; margin-top: -1px; }
+.subtask-item.done .subtask-check { background: var(--accent-1); border-color: var(--accent-1); }
+.subtask-check svg { width: 12px; height: 12px; stroke: #fff; stroke-width: 3; fill: none; opacity: 0; }
+.subtask-item.done .subtask-check svg { opacity: 1; }
+
+.task-time { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--text-muted); background: rgba(255,255,255,0.05); padding: 4px 8px; border-radius: 8px; }
+.task-card.is-now { border-color: rgba(16, 185, 129, 0.4); }
+.task-card.is-now .task-time { color: var(--success); background: rgba(16, 185, 129, 0.15); }
+.task-card.is-overdue .task-time { color: var(--danger); background: rgba(239, 68, 68, 0.15); }
+.task-del { background: none; border: none; color: var(--text-muted); font-size: 24px; line-height: 1; padding: 0 4px; cursor: pointer; }
+
+.empty { text-align: center; padding: 40px 20px; background: var(--surface); border-radius: var(--radius); border: 1px dashed var(--border); }
+.empty .icon { font-size: 40px; margin-bottom: 12px; }
+.empty h3 { font-size: 16px; margin-bottom: 6px; }
+.empty p { font-size: 13px; color: var(--text-muted); }
+
+/* --- Daily Note --- */
+.note-section { margin-top: 24px; }
+.note-section textarea { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; color: var(--text); font-size: 14px; min-height: 80px; resize: none; font-family: inherit; outline: none; }
+.note-section textarea:focus { border-color: var(--accent-1); }
+.note-section textarea::placeholder { color: var(--text-muted); }
+
+/* --- WATER SCREEN --- */
+.water-screen-container { display: flex; flex-direction: column; align-items: center; justify-content: center; margin-top: 20px; }
+.water-big-glass {
+  width: 160px; height: 240px; background: rgba(59,130,246,0.1); border-radius: 30px 30px 20px 20px;
+  border: 4px solid rgba(59,130,246,0.3); position: relative; overflow: hidden;
+  display: flex; align-items: flex-end; justify-content: center; margin-bottom: 30px;
+  box-shadow: 0 10px 30px rgba(59,130,246,0.2);
+}
+.water-big-fill { width: 100%; background: var(--water); transition: height 0.5s cubic-bezier(0.4, 0, 0.2, 1); position: relative; }
+.water-big-fill::after { content: ''; position: absolute; top: -10px; left: 0; width: 100%; height: 20px; background: rgba(255,255,255,0.2); border-radius: 50%; }
+.water-big-text { font-size: 32px; font-weight: 800; margin-bottom: 8px; }
+.water-target-label { font-size: 16px; color: var(--text-muted); margin-bottom: 30px; }
+.water-big-btns { display: flex; gap: 12px; margin-bottom: 30px; }
+.water-big-btn { background: rgba(59,130,246,0.15); color: var(--water); border: 2px solid rgba(59,130,246,0.3); border-radius: 20px; padding: 16px 24px; font-size: 18px; font-weight: 800; cursor: pointer; transition: all 0.2s; }
+.water-big-btn:active { background: var(--water); color: #fff; transform: scale(0.95); }
+.water-settings-btn { background: var(--surface); border: 1px solid var(--border); border-radius: 50%; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 20px; cursor: pointer; position: absolute; top: 10px; right: 10px; }
+
+/* --- PROGRESS (DASHBOARD) --- */
+.dash-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
+.dash-hero-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; text-align: center; }
+.dash-hero-card .num { font-size: 36px; font-weight: 800; color: var(--accent-1); line-height: 1; margin-bottom: 8px; }
+.dash-hero-card .lbl { font-size: 13px; color: var(--text-muted); text-transform: uppercase; font-weight: 600; }
+
+.dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
+.dash-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+.dash-card .icon { font-size: 20px; margin-bottom: 8px; }
+.dash-card .val { font-size: 18px; font-weight: 800; margin-bottom: 4px; }
+.dash-card .lbl { font-size: 12px; color: var(--text-muted); }
+
+.heatmap-wrapper { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; margin-bottom: 24px; }
+.heat-cell { aspect-ratio: 1; background: var(--surface); border-radius: 4px; border: 1px solid var(--border); transition: all 0.3s; }
+.heat-cell.lvl-1 { background: rgba(124, 58, 237, 0.3); border-color: transparent; }
+.heat-cell.lvl-2 { background: rgba(124, 58, 237, 0.6); border-color: transparent; }
+.heat-cell.lvl-3 { background: var(--accent-1); border-color: transparent; box-shadow: 0 0 8px var(--accent-1); }
+.heat-cell.today { border: 1px solid var(--text); }
+
+.mood-tracker { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 24px; background: var(--surface); padding: 16px; border-radius: var(--radius); border: 1px solid var(--border); }
+.mood-day { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1; }
+.mood-name { font-size: 11px; color: var(--text-muted); text-transform: uppercase; }
+.mood-emoji { font-size: 24px; cursor: pointer; opacity: 0.3; transition: all 0.2s; }
+.mood-emoji.set { opacity: 1; transform: scale(1.1); }
 
 /* --- Bottom Nav --- */
-.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: var(--nav-height); background: var(--surface); border-top: 1px solid var(--border); display: flex; max-width: 520px; margin: 0 auto; padding-bottom: env(safe-area-inset-bottom); z-index: 90; box-shadow: 0 -4px 20px rgba(0,0,0,0.05); }
-.nav-btn { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--text-muted); font-size: 10px; font-weight: 700; text-transform: uppercase; background: none; border: none; cursor: pointer; }
-.nav-btn.active { color: var(--accent); }
-.nav-btn svg { width: 24px; height: 24px; fill: currentColor; }
+.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: var(--nav-height); background: rgba(5, 5, 10, 0.85); backdrop-filter: blur(20px); border-top: 1px solid var(--border); display: flex; max-width: 520px; margin: 0 auto; padding-bottom: env(safe-area-inset-bottom); z-index: 90; }
+.nav-btn { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--text-muted); font-size: 11px; font-weight: 600; text-transform: uppercase; background: none; border: none; }
+.nav-btn.active { color: var(--text); }
+.nav-btn svg { width: 22px; height: 22px; fill: currentColor; }
+
+/* --- FAB --- */
+.fab { position: fixed; bottom: calc(var(--nav-height) + 20px); right: 20px; width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); color: #fff; border: none; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4); z-index: 100; transition: transform 0.2s; }
+.fab:active { transform: scale(0.9); }
+.fab svg { width: 28px; height: 28px; stroke: #fff; stroke-width: 2.5; fill: none; }
 
 /* --- Modals --- */
-.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); backdrop-filter: blur(4px); display: none; align-items: flex-end; z-index: 200; }
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(6px); display: none; align-items: flex-end; z-index: 200; }
 .modal-overlay.open { display: flex; }
-.modal-content { background: var(--surface); width: 100%; border-radius: 32px 32px 0 0; padding: 24px 20px calc(24px + env(safe-area-inset-bottom)); animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+.modal-content { background: #0F111A; width: 100%; border-radius: 28px 28px 0 0; padding: 24px 20px calc(24px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1); max-height: 90vh; overflow-y: auto; }
 @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
 .input-group { margin-bottom: 16px; }
-.input-group label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 8px; font-weight: 700; text-transform: uppercase; }
-input, textarea { width: 100%; background: var(--surface-light); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 16px; color: var(--text); font-size: 16px; outline: none; font-family: inherit; }
-input:focus, textarea:focus { border-color: var(--accent); }
+.input-group label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 6px; font-weight: 600; text-transform: uppercase; }
+input, textarea { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; color: var(--text); font-size: 16px; outline: none; font-family: inherit; }
+input:focus, textarea:focus { border-color: var(--accent-1); }
+.time-inputs { display: flex; gap: 12px; }
+.time-inputs input { flex: 1; text-align: center; }
 .modal-btns { display: flex; gap: 12px; margin-top: 24px; }
-.btn { flex: 1; padding: 16px; border-radius: var(--radius-md); border: none; font-size: 16px; font-weight: 700; cursor: pointer; }
-.btn-cancel { background: var(--surface-light); color: var(--text); }
-.btn-save-task { background: var(--accent); color: var(--accent-text); }
+.btn { flex: 1; padding: 16px; border-radius: 14px; border: none; font-size: 16px; font-weight: 600; cursor: pointer; }
+.btn-cancel { background: var(--surface); color: var(--text); }
+.btn-save { background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); color: #fff; }
+
+/* Подзадачи в модалке */
+.modal-subtasks { margin-bottom: 16px; }
+.modal-subtask-item { display: flex; justify-content: space-between; align-items: center; background: var(--surface); padding: 10px 14px; border-radius: 10px; margin-bottom: 6px; font-size: 14px; }
+.modal-subtask-item button { background: none; border: none; color: var(--danger); font-size: 18px; cursor: pointer; }
+.subtask-add-row { display: flex; gap: 8px; }
+.subtask-add-row input { flex: 1; padding: 12px 14px; border-radius: 12px; }
+.subtask-add-row button { background: var(--surface); color: var(--text); border: 1px solid var(--border); width: 44px; border-radius: 12px; font-size: 20px; font-weight: bold; cursor: pointer; }
+
+/* Стили для выбора сложности */
+.diff-selector { display: flex; gap: 8px; }
+.diff-opt { flex: 1; padding: 12px 0; text-align: center; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); cursor: pointer; font-size: 14px; font-weight: 600; color: var(--text-muted); }
+.diff-opt.active[data-val="1"] { border-color: var(--success); color: var(--success); background: rgba(16,185,129,0.1); }
+.diff-opt.active[data-val="2"] { border-color: var(--warning); color: var(--warning); background: rgba(245,158,11,0.1); }
+.diff-opt.active[data-val="3"] { border-color: var(--danger); color: var(--danger); background: rgba(239,68,68,0.1); }
+
+/* --- Confetti --- */
+.confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 999; }
 </style>
 </head>
 <body>
 
-<!-- ПРИВЕТСТВЕННЫЙ ЭКРАН -->
-<div id="splash">
-  <div class="splash-logo">Pulse</div>
-  <div class="splash-text">Твой ритм. Твой прогресс.</div>
-</div>
+<svg width="0" height="0"><defs>
+  <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#7C3AED" /><stop offset="100%" stop-color="#3B82F6" /></linearGradient>
+</defs></svg>
 
-<!-- ГЛАВНЫЙ ЭКРАН -->
-<div id="mainApp" class="hidden">
+<canvas id="confetti" class="confetti-canvas"></canvas>
+
+<!-- ЭКРАН: ПЛАН -->
+<div id="screen-plan">
   <header class="header">
-    <div class="greeting">
-      <h1 id="greetingText">Доброе утро!</h1>
-      <p id="currentDate">Сегодня</p>
+    <div class="time-widget">
+      <div class="clock" id="liveClock">00:00</div>
+      <div class="date-label" id="dateLabel">Загрузка...</div>
     </div>
     <div class="header-actions">
-      <button class="icon-btn" onclick="openPalette()">🎨</button>
+      <button class="icon-btn" onclick="switchTheme()">🎨</button>
+      <div class="progress-ring">
+        <svg><circle class="bg" cx="30" cy="30" r="25"></circle><circle class="fg" cx="30" cy="30" r="25" id="ringProgress"></circle></svg>
+        <div class="progress-text" id="ringText">0%</div>
+      </div>
     </div>
   </header>
 
-  <!-- Кнопка добавления задачи -->
-  <div class="create-task-btn" onclick="openAddModal()">
-    <div class="icon">+</div>
-    <div class="text">
-      <div class="title">Создать задачу</div>
-      <div class="subtitle">Ты можешь добавить новую задачу здесь</div>
-    </div>
-  </div>
-
-  <!-- Сводка -->
-  <div class="section-title">Сводка</div>
-  <div class="summary-grid">
-    <div class="summary-card">
-      <div class="icon">📋</div>
-      <div class="val" id="sumTotal">0</div>
-      <div class="lbl">Всего задач</div>
-    </div>
-    <div class="summary-card">
-      <div class="icon">✅</div>
-      <div class="val" id="sumDone">0</div>
-      <div class="lbl">Сделано</div>
-    </div>
-    <div class="summary-card">
-      <div class="icon">💧</div>
-      <div class="val" id="sumWater">0</div>
-      <div class="lbl">Вода (мл)</div>
-    </div>
-    <div class="summary-card">
-      <div class="icon">🎯</div>
-      <div class="val" id="sumFocus">0</div>
-      <div class="lbl">Мин. в фокусе</div>
-    </div>
-  </div>
-
-  <!-- Активность -->
-  <div class="activity-card">
-    <div style="display:flex; justify-content:space-between; align-items:center; font-weight: 700; font-size: 16px;">
-      <span>Активность</span>
-      <span style="font-size:12px; color:var(--text-muted); font-weight: 600;">За неделю</span>
-    </div>
-    <div class="activity-chart" id="activityChart"></div>
-  </div>
-
-  <!-- План дня -->
-  <div class="section-title">План дня</div>
+  <div class="quote-box" id="quoteBox">Текст цитаты...</div>
   <div class="date-scroll" id="dateScroll"></div>
-  <div class="task-list" id="taskListContainer"></div>
-</div>
 
-<!-- МОДАЛКА ДОБАВЛЕНИЯ -->
-<div class="modal-overlay" id="modalAdd">
-  <div class="modal-content">
-    <h3 style="margin-bottom: 20px; font-size: 20px;">Новая задача</h3>
-    <div class="input-group"><label>Задача</label><input type="text" id="taskInput" placeholder="Название..." autocomplete="off" /></div>
-    <div class="input-group"><label>Описание (необязательно)</label><input type="text" id="taskDesc" placeholder="Детали..." autocomplete="off" /></div>
-    <div class="modal-btns">
-      <button class="btn btn-cancel" onclick="closeModal()">Отмена</button>
-      <button class="btn btn-save-task" onclick="saveTask()">Добавить</button>
-    </div>
+  <div class="energy-row">
+    <button type="button" class="energy-btn" onclick="setEnergy('high')" id="btn-high"><span class="emoji">🔥</span>Заряд</button>
+    <button type="button" class="energy-btn" onclick="setEnergy('mid')" id="btn-mid"><span class="emoji">😐</span>Норм</button>
+    <button type="button" class="energy-btn" onclick="setEnergy('low')" id="btn-low"><span class="emoji">🪫</span>Без сил</button>
+  </div>
+  <div class="advice-box" id="adviceBox" style="display:none;"></div>
+
+  <div class="routines-scroll" id="routinesContainer"></div>
+
+  <div class="section-head">
+    <h2>Твой таймлайн</h2>
+    <span style="font-size:13px; color:var(--text-muted); font-weight:600;" id="taskCount">0 / 0</span>
+  </div>
+  <div id="taskContainer"></div>
+
+  <div class="note-section">
+    <textarea id="dayNote" placeholder="Заметка на день..." oninput="saveNote(this.value)"></textarea>
   </div>
 </div>
 
-<!-- МОДАЛКА ПАЛИТРЫ -->
-<div class="modal-overlay" id="modalPalette">
-  <div class="modal-content">
-    <h3 style="margin-bottom: 20px; font-size: 20px;">Выбери цвет</h3>
-    <div style="display:flex; gap:12px; margin-bottom:20px;">
-      <div onclick="setColor('default')" style="flex:1; height:60px; border-radius:16px; background:#E8F5E9; border:2px solid var(--accent); cursor:pointer;"></div>
-      <div onclick="setColor('peach')" style="flex:1; height:60px; border-radius:16px; background:#FFF3E0; border:2px solid var(--border); cursor:pointer;"></div>
-      <div onclick="setColor('lavender')" style="flex:1; height:60px; border-radius:16px; background:#F3E5F5; border:2px solid var(--border); cursor:pointer;"></div>
-      <div onclick="setColor('blue')" style="flex:1; height:60px; border-radius:16px; background:#E3F2FD; border:2px solid var(--border); cursor:pointer;"></div>
+<!-- ЭКРАН: ВОДА -->
+<div id="screen-water" class="hidden">
+  <header class="header">
+    <div class="time-widget">
+      <h1 style="font-size:32px; font-weight:800;">Вода</h1>
+      <div class="date-label" style="margin-top:8px;">Твой водный баланс</div>
     </div>
-    <button class="btn btn-cancel" style="width:100%;" onclick="closePalette()">Закрыть</button>
+  </header>
+
+  <div class="water-screen-container" style="position:relative;">
+    <div class="water-settings-btn" onclick="openWaterModal()">⚙️</div>
+    
+    <div class="water-big-glass">
+      <div class="water-big-fill" id="waterBigFill"></div>
+    </div>
+
+    <div class="water-big-text" id="waterBigVal">0 / 2000</div>
+    <div class="water-target-label">миллилитров выпито</div>
+
+    <div class="water-big-btns">
+      <button class="water-big-btn" onclick="addWater(250)">+250</button>
+      <button class="water-big-btn" onclick="addWater(500)">+500</button>
+    </div>
+    
+    <button class="water-big-btn" style="width: 100%; margin-bottom: 12px;" onclick="addWater(1000)">+1000 мл</button>
+    <button class="water-big-btn" style="width: 100%; background: rgba(239,68,68,0.1); color: var(--danger); border-color: rgba(239,68,68,0.3);" onclick="addWater(-250)">-250 мл (ошибся)</button>
   </div>
 </div>
 
-<!-- НИЖНЕЕ МЕНЮ -->
-<nav class="bottom-nav hidden" id="bottomNav">
-  <button class="nav-btn active">
-    <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
-    План
-  </button>
+<!-- ЭКРАН: ПРОГРЕСС (ДАШБОРД) -->
+<div id="screen-progress" class="hidden">
+  <header class="header" style="margin-bottom: 20px;">
+    <div class="time-widget"><h1 style="font-size:32px; font-weight:800;">Итоги</h1></div>
+  </header>
+
+  <!-- Герой блок -->
+  <div class="dash-hero">
+    <div class="dash-hero-card">
+      <div class="num" id="dashStreak">0</div>
+      <div class="lbl">🔥 Дней подряд</div>
+    </div>
+    <div class="dash-hero-card">
+      <div class="num" id="dashTotalTasks">0</div>
+      <div class="lbl">✅ Всего задач</div>
+    </div>
+  </div>
+
+  <!-- 4 плитки -->
+  <div class="dash-grid">
+    <div class="dash-card">
+      <div class="icon">💧</div>
+      <div class="val" id="dashWater">0 л</div>
+      <div class="lbl">Выпито воды</div>
+    </div>
+    <div class="dash-card">
+      <div class="icon">🔥</div>
+      <div class="val" id="dashBestDay">-</div>
+      <div class="lbl">Лучший день</div>
+    </div>
+    <div class="dash-card">
+      <div class="icon">🎯</div>
+      <div class="val" id="dashRoutine">-</div>
+      <div class="lbl">Любимая рутина</div>
+    </div>
+    <div class="dash-card">
+      <div class="icon">📈</div>
+      <div class="val" id="dashAvg">0</div>
+      <div class="lbl">В среднем в день</div>
+    </div>
+  </div>
+
+  <!-- Heatmap -->
+  <h2 style="font-size:16px; margin-bottom:12px;">Активность (30 дней)</h2>
+  <div class="heatmap-wrapper" id="heatmap"></div>
+
+  <!-- Настроение -->
+  <h2 style="font-size:16px; margin-bottom:12px;">Настроение</h2>
+  <div class="mood-tracker" id="moodTracker"></div>
+</div>
+
+<button class="fab" id="fabAdd" onclick="openAddModal()"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="switchTab('plan')"><svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>План</button>
+  <button class="nav-btn" onclick="switchTab('water')"><svg viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>Вода</button>
+  <button class="nav-btn" onclick="switchTab('progress')"><svg viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg>Итоги</button>
 </nav>
 
-<script>
-// === ИНИЦИАЛИЗАЦИЯ И СТЕЙТ ===
-const tg = window.Telegram?.WebApp;
-tg?.ready(); tg?.expand();
+<!-- МОДАЛКА ДОБАВЛЕНИЯ/РЕДАКТИРОВАНИЯ ЗАДАЧИ -->
+<div class="modal-overlay" id="modalAdd">
+  <div class="modal-content">
+    <h3 id="modalTitle">Что в планах?</h3>
+    
+    <div class="input-group"><label>Задача</label><input type="text" id="taskInput" placeholder="Название..." autocomplete="off" /></div>
+    
+    <div class="input-group"><label>Описание (необязательно)</label><input type="text" id="taskDescInput" placeholder="Кратко о задаче..." autocomplete="off" /></div>
+    
+    <div class="input-group">
+      <label>Подзадачи</label>
+      <div id="modalSubtasksList" class="modal-subtasks"></div>
+      <div class="subtask-add-row">
+        <input type="text" id="subtaskInput" placeholder="Новый пункт..." onkeydown="if(event.key==='Enter') addSubtaskFromModal()" />
+        <button type="button" onclick="addSubtaskFromModal()">+</button>
+      </div>
+    </div>
+    
+    <div class="input-group">
+      <label>Сложность</label>
+      <div class="diff-selector">
+        <div class="diff-opt active" data-val="1" onclick="selectDiff(1)">🟢 Легко</div>
+        <div class="diff-opt" data-val="2" onclick="selectDiff(2)">🟡 Средне</div>
+        <div class="diff-opt" data-val="3" onclick="selectDiff(3)">🔴 Сложно</div>
+      </div>
+    </div>
 
-const STORAGE_KEY = 'pulse_app_v1';
+    <div class="input-group"><label>Время (необязательно)</label><div class="time-inputs"><input type="time" id="timeStart" /><input type="time" id="timeEnd" /></div></div>
+    <div class="modal-btns">
+      <button class="btn btn-cancel" onclick="closeModal('modalAdd')">Отмена</button>
+      <button class="btn btn-save" id="btnSaveTask" onclick="saveTask()">Добавить</button>
+    </div>
+  </div>
+</div>
+
+<!-- МОДАЛКА ВОДЫ -->
+<div class="modal-overlay" id="modalWater">
+  <div class="modal-content">
+    <h3>Твоя норма воды</h3>
+    <div class="input-group"><label>Сколько миллилитров в день?</label><input type="number" id="waterTargetInput" placeholder="2000" step="100" /></div>
+    <div class="modal-btns">
+      <button class="btn btn-cancel" onclick="closeModal('modalWater')">Отмена</button>
+      <button class="btn btn-save" onclick="saveWaterTarget()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- МОДАЛКА СВОЕЙ РУТИНЫ -->
+<div class="modal-overlay" id="modalRoutine">
+  <div class="modal-content">
+    <h3>Своя рутина</h3>
+    <div class="input-group"><label>Название (с эмодзи)</label><input type="text" id="routineInput" placeholder="🧹 Уборка" autocomplete="off" /></div>
+    <div class="modal-btns">
+      <button class="btn btn-cancel" onclick="closeModal('modalRoutine')">Отмена</button>
+      <button class="btn btn-save" onclick="saveRoutine()">Добавить</button>
+    </div>
+  </div>
+</div>
+
+<!-- МОДАЛКА НАСТРОЕНИЯ -->
+<div class="modal-overlay" id="modalMood">
+  <div class="modal-content">
+    <h3>Настроение на сегодня</h3>
+    <div style="display:flex; justify-content:space-between; font-size: 40px; margin-bottom: 24px;" id="moodOptions">
+      <span onclick="setMood('🤩')">🤩</span><span onclick="setMood('🙂')">🙂</span><span onclick="setMood('😐')">😐</span><span onclick="setMood('😔')">😔</span><span onclick="setMood('😫')">😫</span>
+    </div>
+    <button class="btn btn-cancel" style="width:100%;" onclick="closeModal('modalMood')">Закрыть</button>
+  </div>
+</div>
+
+<script>
+// Глобальный стейт
 let state = {};
-let activeDate = new Date().toISOString().split('T')[0];
+let activeDate = '';
+let selectedDiff = 1;
+let editingTaskId = null;
+let tempSubtasks = []; // Для модалки
+const STORAGE_KEY = 'aura_mega_v11';
 
 const pad = n => String(n).padStart(2, '0');
-const getTodayKey = () => new Date().toISOString().split('T')[0];
+const dateKey = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const todayKey = () => dateKey(new Date());
 
+const QUOTES = [
+  { text: "Единственный способ делать великую работу — любить то, что ты делаешь.", author: "Стив Джобс" },
+  { text: "Успех — это способность идти от неудачи к неудаче, не теряя энтузиазма.", author: "Уинстон Черчилль" },
+  { text: "Ваше время ограничено, не тратьте его на чужую жизнь.", author: "Стив Джобс" },
+  { text: "Лучший способ предсказать будущее — создать его.", author: "Питер Друкер" },
+  { text: "Сложнее всего начать действовать, все остальное зависит только от упорства.", author: "Амелия Эрхарт" }
+];
+
+const ADVICES = {
+  high: "🔥 <b>Ты на пике!</b> Отличное время сделать самую сложную задачу. Твой мозг сейчас работает лучше всего.",
+  mid: "😐 <b>Средний ресурс.</b> Хорошо подойдёт для обычных задач. Если устал — сделай перерыв на 15 минут.",
+  low: "🪫 <b>На нуле...</b> Не геройствуй. Сложные задачи лучше перенести или сделать что-то совсем простое: уборка, вода, прогулка."
+};
+
+const DEFAULT_ROUTINES = [
+  { text: '💧 Вода', diff: 1 },
+  { text: '📚 Чтение', diff: 1 },
+  { text: '🏋️ Спорт', diff: 3 },
+  { text: '🧘 Медитация', diff: 1 }
+];
+
+// === ИНИЦИАЛИЗАЦИЯ ===
 window.onload = function() {
+  const tg = window.Telegram?.WebApp;
+  tg?.ready(); tg?.expand(); tg?.setHeaderColor?.('#05050A');
+
   try { state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch(e) { state = {}; }
+  
   if (!state.days) state.days = {};
-  if (!state.theme) state.theme = 'light';
-  if (!state.color) state.color = 'default';
+  if (!state.theme) state.theme = 'default';
+  if (!state.waterTarget) state.waterTarget = 2000;
+  if (!state.routines) state.routines = [...DEFAULT_ROUTINES];
+  
+  activeDate = todayKey();
+  if (state.theme !== 'default') document.documentElement.setAttribute('data-theme', state.theme);
 
-  applyTheme();
-  updateClockAndGreeting();
-  renderDates();
-
-  // Splash Screen
-  setTimeout(() => {
-    document.getElementById('splash').classList.add('fade-out');
-    document.getElementById('mainApp').classList.remove('hidden');
-    document.getElementById('bottomNav').classList.remove('hidden');
-    renderAll();
-  }, 2000);
+  updateClock();
+  setInterval(updateClock, 1000);
+  
+  renderAll();
 };
 
 function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
-function getDay(k) {
-  if (!state.days[k]) state.days[k] = { tasks: [], water: 0, focus: 0 };
-  return state.days[k];
+function getDay(k) { 
+  if (!state.days[k]) state.days[k] = { tasks: [], energy: '', water: 0, note: '', mood: '' }; 
+  if (state.days[k].water === undefined) state.days[k].water = 0;
+  if (state.days[k].note === undefined) state.days[k].note = '';
+  if (state.days[k].mood === undefined) state.days[k].mood = '';
+  return state.days[k]; 
 }
 
-// === ТЕМЫ ===
-function applyTheme() {
-  document.documentElement.setAttribute('data-theme', state.theme);
-  document.documentElement.setAttribute('data-color', state.color);
-  document.querySelector('meta[name="theme-color"]').setAttribute('content', state.theme === 'dark' ? '#0B1310' : '#E8F5E9');
-}
-
-function openPalette() { document.getElementById('modalPalette').classList.add('open'); }
-function closePalette() { document.getElementById('modalPalette').classList.remove('open'); }
-function setColor(color) {
-  state.color = color;
-  save(); applyTheme(); closePalette();
-}
-
-function checkTimeTheme() {
-  const hour = new Date().getHours();
-  if (hour >= 20 || hour < 8) {
-    if (state.theme !== 'dark') { state.theme = 'dark'; save(); applyTheme(); }
-  } else {
-    if (state.theme !== 'light') { state.theme = 'light'; save(); applyTheme(); }
-  }
-}
-setInterval(checkTimeTheme, 60000); // Проверка каждую минуту
-
-// === ПРИВЕТСТВИЕ И ДАТЫ ===
-function updateClockAndGreeting() {
+function updateClock() {
   const now = new Date();
-  const hour = now.getHours();
-  let greet = 'Доброе утро!';
-  if (hour >= 12 && hour < 18) greet = 'Добрый день!';
-  else if (hour >= 18 || hour < 6) greet = 'Добрый вечер!';
-  
-  const name = tg?.initDataUnsafe?.user?.first_name || '';
-  document.getElementById('greetingText').textContent = name ? `${greet} ${name}` : greet;
+  document.getElementById('liveClock').textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  const days = ['Вс','Пн','Вт','Ср','Чт','Пт','Сб']; const months = ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
+  document.getElementById('dateLabel').textContent = `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]}`;
+}
 
-  const options = { weekday: 'long', day: 'numeric', month: 'long' };
-  document.getElementById('currentDate').textContent = now.toLocaleDateString('ru-RU', options);
+function renderAll() {
+  renderQuote(); renderDates(); renderEnergy();
+  renderRoutines(); renderTasks(); renderNote(); 
+  renderWater(); // Обновляем воду
+  renderStats(); // Обновляем итоги
+}
+
+function renderQuote() {
+  const qIdx = Math.floor(new Date().setHours(0,0,0,0) / 86400000) % QUOTES.length;
+  document.getElementById('quoteBox').innerHTML = `"${QUOTES[qIdx].text}"<span class="quote-author">— ${QUOTES[qIdx].author}</span>`;
 }
 
 function renderDates() {
@@ -340,109 +509,441 @@ function renderDates() {
   const today = new Date();
   for (let i = -1; i <= 5; i++) {
     const d = new Date(today); d.setDate(today.getDate() + i);
-    const key = d.toISOString().split('T')[0];
-    let name = ['Вс','Пн','Вт','Ср','Чт','Пт','Сб'][d.getDay()];
+    const key = dateKey(d);
+    let name = ['ВС','ПН','ВТ','СР','ЧТ','ПТ','СБ'][d.getDay()];
     if (i === -1) name = 'Вчера'; if (i === 0) name = 'Сегодня'; if (i === 1) name = 'Завтра';
-    
     const el = document.createElement('div');
     el.className = 'date-chip' + (key === activeDate ? ' active' : '');
     el.innerHTML = `<div class="d-name">${name}</div><div class="d-num">${d.getDate()}</div>`;
-    el.onclick = () => { activeDate = key; renderDates(); renderTasks(); };
+    el.onclick = () => { activeDate = key; renderAll(); };
     scroll.appendChild(el);
   }
 }
 
-// === РЕНДЕР ГЛАВНОГО ЭКРАНА ===
-function renderAll() {
-  renderSummary();
-  renderTasks();
-  renderChart();
+function setEnergy(level) {
+  getDay(activeDate).energy = level;
+  save(); renderEnergy();
+  if (window.Telegram?.WebApp?.HapticFeedback) window.Telegram.WebApp.HapticFeedback.impactOccurred('light');
 }
 
-function renderSummary() {
+function renderEnergy() {
   const day = getDay(activeDate);
-  document.getElementById('sumTotal').textContent = day.tasks.length;
-  document.getElementById('sumDone').textContent = day.tasks.filter(t => t.done).length;
-  document.getElementById('sumWater').textContent = day.water || 0;
-  document.getElementById('sumFocus').textContent = day.focus || 0;
-}
-
-function renderChart() {
-  const chart = document.getElementById('activityChart');
-  chart.innerHTML = '';
-  const today = new Date();
-  let maxVal = 1;
-  let data = [];
-
-  for (let i = 6; i >= 0; i--) {
-    const d = new Date(today); d.setDate(today.getDate() - i);
-    const k = d.toISOString().split('T')[0];
-    const done = state.days[k] ? state.days[k].tasks.filter(t=>t.done).length : 0;
-    if (done > maxVal) maxVal = done;
-    data.push({ day: ['Вс','Пн','Вт','Ср','Чт','Пт','Сб'][d.getDay()], val: done });
+  document.getElementById('btn-high').classList.toggle('active', day.energy === 'high');
+  document.getElementById('btn-mid').classList.toggle('active', day.energy === 'mid');
+  document.getElementById('btn-low').classList.toggle('active', day.energy === 'low');
+  
+  const adviceBox = document.getElementById('adviceBox');
+  if (day.energy && ADVICES[day.energy]) {
+    adviceBox.innerHTML = ADVICES[day.energy];
+    adviceBox.style.display = 'block';
+    document.getElementById('screen-plan').classList.toggle('low-energy', day.energy === 'low');
+  } else {
+    adviceBox.style.display = 'none';
+    document.getElementById('screen-plan').classList.remove('low-energy');
   }
-
-  data.forEach(item => {
-    const h = Math.max((item.val / maxVal) * 100, 5); // минимум 5% для видимости
-    chart.innerHTML += `
-      <div style="display:flex; flex-direction:column; align-items:center; flex:1;">
-        <div class="chart-bar" style="height: 100%;">
-          <div class="chart-fill" style="height: ${h}%;"></div>
-        </div>
-        <div class="chart-lbl">${item.day}</div>
-      </div>
-    `;
-  });
 }
 
+// === ВОДА ===
+function renderWater() {
+  const day = getDay(activeDate); // Вода привязана к активному дню
+  const target = state.waterTarget || 2000;
+  
+  document.getElementById('waterBigVal').textContent = `${day.water} / ${target}`;
+  
+  let pct = (day.water / target) * 100;
+  if (pct > 100) pct = 100; if (pct < 0) pct = 0;
+  
+  document.getElementById('waterBigFill').style.height = pct + '%';
+  document.getElementById('waterBigFill').style.background = (pct >= 100) ? 'var(--success)' : 'var(--water)';
+}
+
+function addWater(ml) {
+  const day = getDay(activeDate);
+  const prev = day.water;
+  day.water = Math.max(0, day.water + ml);
+  save(); renderWater();
+  
+  if (prev < (state.waterTarget || 2000) && day.water >= (state.waterTarget || 2000)) {
+    fireConfetti();
+    if(window.Telegram?.WebApp?.HapticFeedback) window.Telegram.WebApp.HapticFeedback.notificationOccurred('success');
+    setTimeout(() => alert('💧 Отлично! Норма воды на сегодня выполнена!'), 300);
+  } else {
+    if(window.Telegram?.WebApp?.HapticFeedback) window.Telegram.WebApp.HapticFeedback.impactOccurred('light');
+  }
+}
+
+function openWaterModal() {
+  document.getElementById('waterTargetInput').value = state.waterTarget || 2000;
+  document.getElementById('modalWater').classList.add('open');
+}
+
+function saveWaterTarget() {
+  const val = parseInt(document.getElementById('waterTargetInput').value);
+  if (val > 0) { state.waterTarget = val; save(); renderWater(); closeModal('modalWater'); }
+}
+
+// === РУТИНЫ ===
+function renderRoutines() {
+  const cont = document.getElementById('routinesContainer'); cont.innerHTML = '';
+  state.routines.forEach(r => {
+    const btn = document.createElement('button');
+    btn.className = 'routine-btn';
+    btn.textContent = r.text;
+    btn.onclick = () => { addQuickTask(r.text, r.diff); };
+    let timer;
+    btn.onmousedown = btn.ontouchstart = () => { timer = setTimeout(() => { if(confirm('Удалить эту рутину?')) { state.routines = state.routines.filter(x => x.text !== r.text); save(); renderRoutines(); } }, 800); };
+    btn.onmouseup = btn.ontouchend = btn.onmouseleave = () => { clearTimeout(timer); };
+    cont.appendChild(btn);
+  });
+  const addBtn = document.createElement('button');
+  addBtn.className = 'routine-btn add-new';
+  addBtn.textContent = '+ Своя';
+  addBtn.onclick = () => { document.getElementById('routineInput').value = ''; document.getElementById('modalRoutine').classList.add('open'); };
+  cont.appendChild(addBtn);
+}
+
+function saveRoutine() {
+  const text = document.getElementById('routineInput').value.trim();
+  if (text) {
+    state.routines.push({ text, diff: 1 });
+    save(); renderRoutines(); closeModal('modalRoutine');
+  }
+}
+
+function addQuickTask(text, diff) {
+  getDay(activeDate).tasks.push({ id: Date.now().toString(), text, description: '', subtasks: [], diff, timeStart: null, timeEnd: null, done: false });
+  save(); renderTasks();
+}
+
+// === ЗАДАЧИ ===
 function renderTasks() {
   const day = getDay(activeDate);
-  const container = document.getElementById('taskListContainer');
+  const container = document.getElementById('taskContainer');
   container.innerHTML = '';
+  const doneCount = day.tasks.filter(t => t.done).length;
+  document.getElementById('taskCount').textContent = `${doneCount} / ${day.tasks.length}`;
 
-  if (day.tasks.length === 0) {
-    container.innerHTML = `<div style="text-align:center; padding: 30px 0; color: var(--text-muted); font-size: 14px;">На этот день задач нет</div>`;
+  const pct = day.tasks.length ? Math.round((doneCount / day.tasks.length) * 100) : 0;
+  document.getElementById('ringText').textContent = pct + '%';
+  document.getElementById('ringProgress').style.strokeDashoffset = 157 - (pct / 100) * 157;
+
+  if (!day.tasks.length) {
+    container.innerHTML = `<div class="empty"><div class="icon">🌌</div><h3>Здесь пока пусто</h3><p>Нажми на плюс или выбери рутину выше</p></div>`;
     return;
   }
 
-  day.tasks.forEach(t => {
+  const sorted = [...day.tasks].sort((a, b) => (a.timeStart || '99:99').localeCompare(b.timeStart || '99:99'));
+  const now = new Date(); const curTime = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  const isToday = activeDate === todayKey();
+  const list = document.createElement('div'); list.className = 'task-list';
+
+  sorted.forEach(t => {
     const card = document.createElement('div');
+    let diff = t.diff || 1;
     card.className = 'task-card' + (t.done ? ' done' : '');
+    card.dataset.diff = diff;
+    
+    let timeHtml = '', statusClass = '';
+    if (t.timeStart) {
+      const timeStr = t.timeEnd ? `${t.timeStart} — ${t.timeEnd}` : `с ${t.timeStart}`;
+      timeHtml = `<div class="task-time">🕒 ${timeStr}</div>`;
+      if (isToday && !t.done) {
+        if (t.timeEnd && curTime > t.timeEnd) statusClass = ' is-overdue';
+        else if (curTime >= t.timeStart && (!t.timeEnd || curTime <= t.timeEnd)) statusClass = ' is-now';
+      }
+    }
+    card.className += statusClass;
+
+    const descHtml = t.description ? `<div class="task-desc">${t.description}</div>` : '';
+    const subtasksHtml = (t.subtasks && t.subtasks.length) ? `
+      <div class="subtasks-list">
+        ${t.subtasks.map(st => `
+          <div class="subtask-item ${st.done ? 'done' : ''}" onclick="toggleSubtask(event, '${t.id}', '${st.id}')">
+            <div class="subtask-check"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></div>
+            <span>${st.text}</span>
+          </div>
+        `).join('')}
+      </div>
+    ` : '';
+
     card.innerHTML = `
-      <div class="task-check" onclick="toggleTask('${t.id}')"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></div>
-      <div class="task-content">
-        <div class="task-title">${t.text}</div>
-        ${t.desc ? `<div class="task-desc">${t.desc}</div>` : ''}
+      <div class="task-inner">
+        <div class="diff-dot diff-${diff}"></div>
+        <div class="task-check" onclick="toggleTask(event, '${t.id}')"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></div>
+        <div class="task-content" onclick="openEditModal('${t.id}')">
+          <div class="task-title">${t.text}</div>
+          ${descHtml}
+          ${subtasksHtml}
+          ${timeHtml}
+        </div>
+        <button class="task-del" onclick="deleteTask(event, '${t.id}')">×</button>
       </div>
     `;
-    container.appendChild(card);
+    list.appendChild(card);
   });
+  container.appendChild(list);
 }
 
-function toggleTask(id) {
+function toggleTask(e, id) {
+  e.stopPropagation();
   const day = getDay(activeDate);
   const t = day.tasks.find(x => x.id === id);
-  if (t) { 
-    t.done = !t.done; 
-    save(); renderTasks(); renderSummary(); renderChart();
-    if (t.done && tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+  if (!t) return;
+  t.done = !t.done;
+  if (t.done && window.Telegram?.WebApp?.HapticFeedback) window.Telegram.WebApp.HapticFeedback.notificationOccurred('success');
+  save(); renderTasks(); renderStats();
+}
+
+function toggleSubtask(e, taskId, subtaskId) {
+  e.stopPropagation();
+  const day = getDay(activeDate);
+  const t = day.tasks.find(x => x.id === taskId);
+  if (!t || !t.subtasks) return;
+  const st = t.subtasks.find(x => x.id === subtaskId);
+  if (st) { st.done = !st.done; save(); renderTasks(); }
+}
+
+function deleteTask(e, id) {
+  e.stopPropagation();
+  const day = getDay(activeDate);
+  day.tasks = day.tasks.filter(x => x.id !== id);
+  save(); renderTasks(); renderStats();
+}
+
+// === МОДАЛКА ПОДЗАДАЧ ===
+function renderModalSubtasks() {
+  const list = document.getElementById('modalSubtasksList');
+  list.innerHTML = tempSubtasks.map(st => `
+    <div class="modal-subtask-item">
+      <span>${st.text}</span>
+      <button type="button" onclick="removeSubtaskFromModal('${st.id}')">×</button>
+    </div>
+  `).join('');
+}
+
+function addSubtaskFromModal() {
+  const input = document.getElementById('subtaskInput');
+  const text = input.value.trim();
+  if (text) {
+    tempSubtasks.push({ id: Date.now().toString(), text, done: false });
+    input.value = '';
+    renderModalSubtasks();
   }
 }
 
-// === МОДАЛКА ===
+function removeSubtaskFromModal(id) {
+  tempSubtasks = tempSubtasks.filter(st => st.id !== id);
+  renderModalSubtasks();
+}
+
+// === ДОБАВЛЕНИЕ / РЕДАКТИРОВАНИЕ ===
 function openAddModal() {
+  editingTaskId = null;
+  tempSubtasks = [];
+  renderModalSubtasks();
+  document.getElementById('modalTitle').textContent = 'Что в планах?';
+  document.getElementById('btnSaveTask').textContent = 'Добавить';
   document.getElementById('taskInput').value = '';
-  document.getElementById('taskDesc').value = '';
+  document.getElementById('taskDescInput').value = '';
+  document.getElementById('timeStart').value = '';
+  document.getElementById('timeEnd').value = '';
+  document.getElementById('subtaskInput').value = '';
+  selectDiff(1);
   document.getElementById('modalAdd').classList.add('open');
 }
-function closeModal() { document.getElementById('modalAdd').classList.remove('open'); }
+
+function openEditModal(id) {
+  const day = getDay(activeDate);
+  const t = day.tasks.find(x => x.id === id);
+  if (!t) return;
+  editingTaskId = id;
+  tempSubtasks = t.subtasks ? JSON.parse(JSON.stringify(t.subtasks)) : [];
+  renderModalSubtasks();
+  document.getElementById('modalTitle').textContent = 'Редактировать';
+  document.getElementById('btnSaveTask').textContent = 'Сохранить';
+  document.getElementById('taskInput').value = t.text;
+  document.getElementById('taskDescInput').value = t.description || '';
+  document.getElementById('timeStart').value = t.timeStart || '';
+  document.getElementById('timeEnd').value = t.timeEnd || '';
+  document.getElementById('subtaskInput').value = '';
+  selectDiff(t.diff || 1);
+  document.getElementById('modalAdd').classList.add('open');
+}
+
+function selectDiff(val) {
+  selectedDiff = val;
+  document.querySelectorAll('.diff-opt').forEach(o => o.classList.remove('active'));
+  document.querySelector(`.diff-opt[data-val="${val}"]`).classList.add('active');
+}
+
 function saveTask() {
-  const text = document.getElementById('taskInput').value.trim();
-  const desc = document.getElementById('taskDesc').value.trim();
-  if (!text) return;
+  const text = document.getElementById('taskInput').value.trim(); if (!text) return;
+  const desc = document.getElementById('taskDescInput').value.trim();
+  const tStart = document.getElementById('timeStart').value || null;
+  const tEnd = document.getElementById('timeEnd').value || null;
   
-  getDay(activeDate).tasks.push({ id: Date.now().toString(), text, desc, done: false });
-  save(); renderTasks(); renderSummary(); closeModal();
+  const day = getDay(activeDate);
+  
+  if (editingTaskId) {
+    const t = day.tasks.find(x => x.id === editingTaskId);
+    if (t) { t.text = text; t.description = desc; t.subtasks = tempSubtasks; t.diff = selectedDiff; t.timeStart = tStart; t.timeEnd = tEnd; }
+  } else {
+    day.tasks.push({ id: Date.now().toString(), text, description: desc, subtasks: tempSubtasks, diff: selectedDiff, timeStart: tStart, timeEnd: tEnd, done: false });
+  }
+  
+  save(); renderTasks(); closeModal('modalAdd');
+}
+
+// === ЗАМЕТКА ===
+function renderNote() {
+  const note = document.getElementById('dayNote');
+  const day = getDay(activeDate);
+  if (document.activeElement !== note) note.value = day.note || '';
+}
+function saveNote(val) { getDay(activeDate).note = val; save(); }
+
+// === ПРОГРЕСС (ДАШБОРД) ===
+function renderStats() {
+  let totalDone = 0, totalWater = 0, activeDaysCount = 0;
+  let bestDayCount = 0, bestDayName = '-';
+  let routineCounts = {};
+
+  Object.entries(state.days).forEach(([dateStr, d]) => {
+    const done = d.tasks.filter(t => t.done).length;
+    totalDone += done;
+    totalWater += (d.water || 0);
+    
+    if (done > 0) activeDaysCount++;
+    if (done > bestDayCount) {
+      bestDayCount = done;
+      const dObj = new Date(dateStr);
+      bestDayName = ['Вс','Пн','Вт','Ср','Чт','Пт','Сб'][dObj.getDay()];
+    }
+
+    d.tasks.forEach(t => {
+      if (t.done) {
+        routineCounts[t.text] = (routineCounts[t.text] || 0) + 1;
+      }
+    });
+  });
+
+  document.getElementById('dashTotalTasks').textContent = totalDone;
+  document.getElementById('dashWater').textContent = (totalWater / 1000).toFixed(1) + ' л';
+  document.getElementById('dashBestDay').textContent = bestDayName !== '-' ? `${bestDayName} (${bestDayCount})` : '-';
+  document.getElementById('dashAvg').textContent = activeDaysCount ? (totalDone / activeDaysCount).toFixed(1) : 0;
+
+  let favRoutine = '-', maxRoutine = 0;
+  for (let r in routineCounts) {
+    if (routineCounts[r] > maxRoutine) { maxRoutine = routineCounts[r]; favRoutine = r; }
+  }
+  document.getElementById('dashRoutine').textContent = favRoutine;
+  document.getElementById('dashRoutine').style.fontSize = favRoutine.length > 10 ? '14px' : '18px'; // Уменьшаем шрифт, если длинно
+
+  // Стрик (считаем просто по подряд идущим дням с конца)
+  let streak = 0;
+  let curr = new Date();
+  while (true) {
+    const k = dateKey(curr);
+    if (state.days[k] && state.days[k].tasks.some(t => t.done)) {
+      streak++;
+      curr.setDate(curr.getDate() - 1);
+    } else {
+      break;
+    }
+  }
+  document.getElementById('dashStreak').textContent = streak;
+
+  // Heatmap
+  const heatmap = document.getElementById('heatmap'); heatmap.innerHTML = '';
+  const today = new Date();
+  for (let i = 29; i >= 0; i--) {
+    const d = new Date(today); d.setDate(today.getDate() - i);
+    const key = dateKey(d);
+    const dayData = state.days[key];
+    const done = dayData ? dayData.tasks.filter(t => t.done).length : 0;
+    let lvl = 0; if (done > 0) lvl = 1; if (done >= 3) lvl = 2; if (done >= 5) lvl = 3;
+    const cell = document.createElement('div');
+    cell.className = `heat-cell lvl-${lvl}` + (i === 0 ? ' today' : '');
+    cell.title = `${d.getDate()}.${d.getMonth()+1}: ${done} задач`;
+    heatmap.appendChild(cell);
+  }
+
+  // Настроение
+  const moodTracker = document.getElementById('moodTracker'); moodTracker.innerHTML = '';
+  const daysShort = ['ВС','ПН','ВТ','СР','ЧТ','ПТ','СБ'];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(today); d.setDate(today.getDate() - i);
+    const key = dateKey(d);
+    const mood = state.days[key] ? state.days[key].mood : '';
+    const el = document.createElement('div');
+    el.className = 'mood-day';
+    el.innerHTML = `<div class="mood-name">${daysShort[d.getDay()]}</div><div class="mood-emoji ${mood ? 'set' : ''}" onclick="openMoodModal('${key}')">${mood || '○'}</div>`;
+    moodTracker.appendChild(el);
+  }
+}
+
+let currentMoodDate = '';
+function openMoodModal(date) { currentMoodDate = date; document.getElementById('modalMood').classList.add('open'); }
+function setMood(emoji) {
+  if (!state.days[currentMoodDate]) state.days[currentMoodDate] = { tasks: [], energy: '', water: 0, note: '', mood: '' };
+  state.days[currentMoodDate].mood = emoji;
+  save(); renderStats(); closeModal('modalMood');
+}
+
+// === UI УТИЛИТЫ ===
+function switchTheme() {
+  const themes = ['default', 'emerald', 'sunset', 'pink'];
+  let idx = themes.indexOf(state.theme || 'default');
+  state.theme = themes[(idx + 1) % themes.length];
+  document.documentElement.setAttribute('data-theme', state.theme === 'default' ? '' : state.theme);
+  save();
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`.nav-btn[onclick*="${tab}"]`).classList.add('active');
+  
+  document.getElementById('screen-plan').classList.add('hidden');
+  document.getElementById('screen-water').classList.add('hidden');
+  document.getElementById('screen-progress').classList.add('hidden');
+
+  if (tab === 'progress') {
+    document.getElementById('screen-progress').classList.remove('hidden');
+    document.getElementById('fabAdd').classList.add('hidden');
+    renderStats();
+  } else if (tab === 'water') {
+    document.getElementById('screen-water').classList.remove('hidden');
+    document.getElementById('fabAdd').classList.add('hidden');
+    renderWater();
+  } else {
+    document.getElementById('screen-plan').classList.remove('hidden');
+    document.getElementById('fabAdd').classList.remove('hidden');
+  }
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// === КОНФЕТТИ ===
+const canvas = document.getElementById('confetti'); const ctx = canvas.getContext('2d'); let particles = [];
+function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+window.addEventListener('resize', resizeCanvas); resizeCanvas();
+function fireConfetti() {
+  const colors = ['#7C3AED', '#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#FF007F'];
+  for (let i = 0; i < 50; i++) {
+    particles.push({ x: window.innerWidth / 2, y: window.innerHeight / 2, vx: (Math.random() - 0.5) * 15, vy: (Math.random() - 0.5) * 15 - 5, color: colors[Math.floor(Math.random() * colors.length)], size: Math.random() * 6 + 4, life: 1 });
+  }
+  if (particles.length === 50) requestAnimationFrame(updateConfetti);
+}
+function updateConfetti() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => {
+    p.x += p.vx; p.y += p.vy; p.vy += 0.3; p.life -= 0.015;
+    ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+  });
+  particles = particles.filter(p => p.life > 0);
+  if (particles.length > 0) requestAnimationFrame(updateConfetti);
+  else ctx.clearRect(0, 0, canvas.width, canvas.height);
 }
 </script>
 </body>
